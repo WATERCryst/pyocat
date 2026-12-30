@@ -1,74 +1,72 @@
-from asyncio import CancelledError
+"""Authenticated asynchronous transport with no automatic command replay."""
+
+import asyncio
 from collections.abc import Mapping
 
-from httpx2 import AsyncClient, RequestError, Response
+from httpx2 import AsyncClient, RequestError, Response, TimeoutException
 
-from .exceptions import WTCApiRequestError, WTCApiTimeoutError, WTCApiCancelledError
-
-from ._http import raise_for_status
+from ._http import (
+    DEFAULT_LIMIT,
+    check_headers,
+    check_settings,
+    checked_response,
+    request_timeout,
+)
+from .exceptions import (
+    WTCApiRequestError,
+    WTCApiResponseTooLargeError,
+    WTCApiTimeoutError,
+)
 
 
 class AsyncAuth:
-    """
-    Make asynchronous authenticated requests.
-    """
+    """Use a caller-owned session. Timeouts are in seconds, sizes in bytes."""
 
     def __init__(
         self,
         client: AsyncClient,
         api_key: str,
-        host: str = 'https://appapi.watercryst.com'
-    ):
-        """
-        Creates a new authenticated request sender.
-
-        Parameters
-        ----------
-        client: `httpx2.AsyncClient`
-            Instance of an asynchronous HTTP client.
-        api_key : str
-            The api key.
-        host : str
-            The Biocat SmartHome API host. 
-            Defaults to `https://appapi.watercryst.com`.
-        """
+        host: str = "https://appapi.watercryst.com",
+        *,
+        timeout: float = 20.0,
+        max_response_bytes: int = DEFAULT_LIMIT,
+    ) -> None:
+        check_settings(timeout, max_response_bytes)
         self.client = client
         self.api_key = api_key
-        self.host = host
-
+        self.host = host.rstrip("/")
+        self.timeout = timeout
+        self.max_response_bytes = max_response_bytes
 
     async def get(
-        self,
-        path: str,
-        params: Mapping[str, str | int | float | bool] | None = None,
+        self, path: str, params: Mapping[str, str | int | float | bool] | None = None
     ) -> Response:
-        """
-        Send an asynchronous `GET` request.
-
-        Parameters
-        ----------
-        path : str
-            The relative path.
-        params : Mapping[str, Union[str, int, float, bool]]
-            Optional query parameters. 
-
-        Returns
-        -------
-        An `httpx2.Response`.
-        """
+        """One GET, without redirects, with bounded uncompressed response."""
         try:
-            headers = dict[str, str]()
-            headers['X-API-KEY'] = self.api_key
-            response = await self.client.get(
-                url=f'{self.host}/{path}',
-                params=params,
-                headers=headers
-            )
-            raise_for_status(response)
-            return response
-        except RequestError as err:
-            raise WTCApiRequestError() from err
-        except TimeoutError as err:
-            raise WTCApiTimeoutError() from err
-        except CancelledError as err:
-            raise WTCApiCancelledError() from err
+            async with asyncio.timeout(self.timeout):
+                async with self.client.stream(
+                    "GET",
+                    f"{self.host}/{path}",
+                    params=params,
+                    headers={
+                        "X-API-KEY": self.api_key,
+                        "Accept": "application/json",
+                        "Accept-Encoding": "identity",
+                    },
+                    timeout=request_timeout(self.client.timeout, self.timeout),
+                    follow_redirects=False,
+                ) as response:
+                    check_headers(response, self.max_response_bytes)
+                    body = bytearray()
+                    async for chunk in response.aiter_bytes():
+                        if len(body) + len(chunk) > self.max_response_bytes:
+                            raise WTCApiResponseTooLargeError(
+                                status_code=response.status_code
+                            )
+                        body.extend(chunk)
+
+                    return checked_response(response, body)
+        except (TimeoutException, TimeoutError):
+            raise WTCApiTimeoutError("Request timed out") from None
+        except (RequestError, OSError):
+            raise WTCApiRequestError("Request failed") from None

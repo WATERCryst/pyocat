@@ -1,74 +1,75 @@
-import httpx
+from datetime import UTC, datetime
+from typing import Any
+
+import httpx2 as httpx
 import pytest
 
-from typing import Any
-from datetime import datetime, UTC
-from pyocat import AsyncAuth, AsyncApiClient
+from pyocat import AsyncApiClient, AsyncAuth
 
 
 @pytest.mark.asyncio
-async def test_acknowledge_event(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/ackevent'
-    httpx_mock.add_response(url=URL) # type: ignore
-    async with httpx.AsyncClient() as client:
+async def test_acknowledge_event(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/ackevent"
+    httpx_mock.add_response(url=URL)  # type: ignore
+    async with httpx.AsyncClient(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = AsyncAuth(client, "")
         api = AsyncApiClient(auth)
         await api.acknowledge_event()
 
 
 @pytest.mark.asyncio
-async def test_enable_absence(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/absence/enable'
-    httpx_mock.add_response(url=URL) # type: ignore
-    async with httpx.AsyncClient() as client:
+async def test_enable_absence(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/absence/enable"
+    httpx_mock.add_response(url=URL)  # type: ignore
+    async with httpx.AsyncClient(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = AsyncAuth(client, "")
         api = AsyncApiClient(auth)
         await api.enable_absence()
 
 
 @pytest.mark.asyncio
-async def test_disable_absence(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/absence/disable'
-    httpx_mock.add_response(url=URL) # type: ignore
-    async with httpx.AsyncClient() as client:
+async def test_disable_absence(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/absence/disable"
+    httpx_mock.add_response(url=URL)  # type: ignore
+    async with httpx.AsyncClient(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = AsyncAuth(client, "")
         api = AsyncApiClient(auth)
         await api.disable_absence()
 
 
 @pytest.mark.asyncio
-async def test_pause_leakage_protection(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/leakageprotection/pause?minutes=10'
-    httpx_mock.add_response(url=URL) # type: ignore
-    async with httpx.AsyncClient() as client:
+async def test_pause_leakage_protection(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/leakageprotection/pause?minutes=10"
+    httpx_mock.add_response(url=URL)  # type: ignore
+    async with httpx.AsyncClient(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = AsyncAuth(client, "")
         api = AsyncApiClient(auth)
         await api.pause_leakage_protection(10)
 
 
 @pytest.mark.asyncio
-async def test_unpause_leakage_protection(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/leakageprotection/unpause'
-    httpx_mock.add_response(url=URL) # type: ignore
-    async with httpx.AsyncClient() as client:
+async def test_unpause_leakage_protection(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/leakageprotection/unpause"
+    httpx_mock.add_response(url=URL)  # type: ignore
+    async with httpx.AsyncClient(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = AsyncAuth(client, "")
         api = AsyncApiClient(auth)
         await api.unpause_leakage_protection()
 
 
 @pytest.mark.asyncio
-async def test_start_self_test(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/selftest'
-    httpx_mock.add_response(url=URL) # type: ignore
-    async with httpx.AsyncClient() as client:
+async def test_start_self_test(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/selftest"
+    httpx_mock.add_response(url=URL)  # type: ignore
+    async with httpx.AsyncClient(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = AsyncAuth(client, "")
         api = AsyncApiClient(auth)
         await api.start_self_test()
 
 
 @pytest.mark.asyncio
-async def test_get_measurements(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/measurements/direct'
+async def test_get_measurements(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/measurements/direct"
     JSON: dict[str, Any] = {
         "waterTemp": 24,
         "pressure": 3.88,
@@ -76,8 +77,8 @@ async def test_get_measurements(httpx_mock): # type: ignore
         "lastWaterTapVolume": 15.3,
         "lastWaterTapDuration": 30,
     }
-    httpx_mock.add_response(url=URL, json=JSON) # type: ignore
-    async with httpx.AsyncClient() as client:
+    httpx_mock.add_response(url=URL, json=JSON)  # type: ignore
+    async with httpx.AsyncClient(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = AsyncAuth(client, "")
         api = AsyncApiClient(auth)
         resp = await api.get_measurements()
@@ -89,28 +90,28 @@ async def test_get_measurements(httpx_mock): # type: ignore
 
 
 @pytest.mark.asyncio
-async def test_start_micro_leakage_measurement(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/mlmeasurement/start'
-    httpx_mock.add_response(url=URL) # type: ignore
-    async with httpx.AsyncClient() as client:
+async def test_start_micro_leakage_measurement(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/mlmeasurement/start"
+    httpx_mock.add_response(url=URL)  # type: ignore
+    async with httpx.AsyncClient(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = AsyncAuth(client, "")
         api = AsyncApiClient(auth)
         await api.start_micro_leakage_measurement()
 
 
 @pytest.mark.asyncio
-async def test_get_daily_statistics(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/statistics/daily/direct'
+async def test_get_daily_statistics(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/statistics/daily/direct"
     JSON: dict[str, Any] = {
         "type": "statistics",
         "entries": [
-            { "consumption": 500.1, "date": "2026-01-01T00:00:00Z" },
-            { "consumption": 501.1, "date": "2026-01-02T00:00:00Z" },
-            { "consumption": 502.1, "date": "2026-01-03T00:00:00Z" },
+            {"consumption": 500.1, "date": "2026-01-01T00:00:00Z"},
+            {"consumption": 501.1, "date": "2026-01-02T00:00:00Z"},
+            {"consumption": 502.1, "date": "2026-01-03T00:00:00Z"},
         ],
     }
-    httpx_mock.add_response(url=URL, json=JSON) # type: ignore
-    async with httpx.AsyncClient() as client:
+    httpx_mock.add_response(url=URL, json=JSON)  # type: ignore
+    async with httpx.AsyncClient(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = AsyncAuth(client, "")
         api = AsyncApiClient(auth)
         resp = await api.get_daily_statistics()
@@ -124,11 +125,11 @@ async def test_get_daily_statistics(httpx_mock): # type: ignore
 
 
 @pytest.mark.asyncio
-async def test_get_todays_consumption(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/statistics/cumulative/daily'
+async def test_get_todays_consumption(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/statistics/cumulative/daily"
     JSON = 123.4
-    httpx_mock.add_response(url=URL, json=JSON) # type: ignore
-    async with httpx.AsyncClient() as client:
+    httpx_mock.add_response(url=URL, json=JSON)  # type: ignore
+    async with httpx.AsyncClient(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = AsyncAuth(client, "")
         api = AsyncApiClient(auth)
         resp = await api.get_todays_consumption()
@@ -136,11 +137,11 @@ async def test_get_todays_consumption(httpx_mock): # type: ignore
 
 
 @pytest.mark.asyncio
-async def test_get_total_consumption(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/statistics/cumulative/total'
+async def test_get_total_consumption(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/statistics/cumulative/total"
     JSON = 12345678.9
-    httpx_mock.add_response(url=URL, json=JSON) # type: ignore
-    async with httpx.AsyncClient() as client:
+    httpx_mock.add_response(url=URL, json=JSON)  # type: ignore
+    async with httpx.AsyncClient(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = AsyncAuth(client, "")
         api = AsyncApiClient(auth)
         resp = await api.get_total_consumption()
@@ -148,45 +149,42 @@ async def test_get_total_consumption(httpx_mock): # type: ignore
 
 
 @pytest.mark.asyncio
-async def test_open_water_supply(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/watersupply/open'
-    httpx_mock.add_response(url=URL) # type: ignore
-    async with httpx.AsyncClient() as client:
+async def test_open_water_supply(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/watersupply/open"
+    httpx_mock.add_response(url=URL)  # type: ignore
+    async with httpx.AsyncClient(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = AsyncAuth(client, "")
         api = AsyncApiClient(auth)
         await api.open_water_supply()
 
 
 @pytest.mark.asyncio
-async def test_close_water_supply(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/watersupply/close'
-    httpx_mock.add_response(url=URL) # type: ignore
-    async with httpx.AsyncClient() as client:
+async def test_close_water_supply(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/watersupply/close"
+    httpx_mock.add_response(url=URL)  # type: ignore
+    async with httpx.AsyncClient(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = AsyncAuth(client, "")
         api = AsyncApiClient(auth)
         await api.close_water_supply()
 
 
 @pytest.mark.asyncio
-async def test_get_state_1(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/state?locale=de&format=plain'
+async def test_get_state_1(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/state?locale=de&format=plain"
     JSON: dict[str, Any] = {
         "online": True,
-        "mode": {
-            "id": "ER",
-            "name": "Error"
-        },
+        "mode": {"id": "ER", "name": "Error"},
         "event": {
             "type": "event",
             "eventId": 65,
             "category": "error",
             "title": "65 --  Mindestvolumenstrom unterschritten",
             "description": "Der Mindestvolumenstrom wurde nicht erreicht oder hat die vorgegebene Grenze unterschritten.",
-            "timestamp": "2026-05-12T14:54:00Z"
-        }
+            "timestamp": "2026-05-12T14:54:00Z",
+        },
     }
-    httpx_mock.add_response(url=URL, json=JSON) # type: ignore
-    async with httpx.AsyncClient() as client:
+    httpx_mock.add_response(url=URL, json=JSON)  # type: ignore
+    async with httpx.AsyncClient(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = AsyncAuth(client, "")
         api = AsyncApiClient(auth)
         resp = await api.get_state()
@@ -198,35 +196,35 @@ async def test_get_state_1(httpx_mock): # type: ignore
         assert resp.event.event_id == 65
         assert resp.event.category == "error"
         assert resp.event.title == "65 --  Mindestvolumenstrom unterschritten"
-        assert resp.event.description == "Der Mindestvolumenstrom wurde nicht erreicht oder hat die vorgegebene Grenze unterschritten."
+        assert (
+            resp.event.description
+            == "Der Mindestvolumenstrom wurde nicht erreicht oder hat die vorgegebene Grenze unterschritten."
+        )
         assert resp.event.timestamp == datetime(2026, 5, 12, 14, 54, tzinfo=UTC)
 
 
 @pytest.mark.asyncio
-async def test_get_state_2(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/state?locale=de&format=plain'
+async def test_get_state_2(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/state?locale=de&format=plain"
     JSON: dict[str, Any] = {
         "online": True,
-        "mode": {
-            "id": "ER",
-            "name": "Error"
-        },
+        "mode": {"id": "ER", "name": "Error"},
         "event": {
             "type": "event",
             "eventId": 65,
             "category": "error",
             "title": "65 --  Mindestvolumenstrom unterschritten",
             "description": "Der Mindestvolumenstrom wurde nicht erreicht oder hat die vorgegebene Grenze unterschritten.",
-            "timestamp": "2026-05-12T14:54:00Z"
+            "timestamp": "2026-05-12T14:54:00Z",
         },
         "waterProtection": {
             "absenceModeEnabled": True,
-            "pauseLeakageProtectionUntilUTC": "2000-01-01T00:00:00Z"
+            "pauseLeakageProtectionUntilUTC": "2000-01-01T00:00:00Z",
         },
         "mlState": "running",
     }
-    httpx_mock.add_response(url=URL, json=JSON) # type: ignore
-    async with httpx.AsyncClient() as client:
+    httpx_mock.add_response(url=URL, json=JSON)  # type: ignore
+    async with httpx.AsyncClient(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = AsyncAuth(client, "")
         api = AsyncApiClient(auth)
         resp = await api.get_state()
@@ -238,39 +236,41 @@ async def test_get_state_2(httpx_mock): # type: ignore
         assert resp.event.event_id == 65
         assert resp.event.category == "error"
         assert resp.event.title == "65 --  Mindestvolumenstrom unterschritten"
-        assert resp.event.description == "Der Mindestvolumenstrom wurde nicht erreicht oder hat die vorgegebene Grenze unterschritten."
+        assert (
+            resp.event.description
+            == "Der Mindestvolumenstrom wurde nicht erreicht oder hat die vorgegebene Grenze unterschritten."
+        )
         assert resp.event.timestamp == datetime(2026, 5, 12, 14, 54, tzinfo=UTC)
         if resp.water_protection:
             assert resp.water_protection.absence_mode_enabled
-            assert resp.water_protection.pause_leakage_protection_until_utc == datetime(2000, 1, 1, tzinfo=UTC)
+            assert resp.water_protection.pause_leakage_protection_until_utc == datetime(
+                2000, 1, 1, tzinfo=UTC
+            )
         assert resp.ml_state == "running"
 
 
 @pytest.mark.asyncio
-async def test_get_state_3(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/state?locale=de&format=plain'
+async def test_get_state_3(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/state?locale=de&format=plain"
     JSON: dict[str, Any] = {
         "online": True,
-        "mode": {
-            "id": "WT",
-            "name": "Water Treatment"
-        },
+        "mode": {"id": "WT", "name": "Water Treatment"},
         "event": {
             "type": "event",
             "eventId": 0,
             "category": None,
             "title": None,
             "description": None,
-            "timestamp": None
+            "timestamp": None,
         },
         "waterProtection": {
             "absenceModeEnabled": False,
-            "pauseLeakageProtectionUntilUTC": "2000-01-01T00:00:00.0000000Z"
+            "pauseLeakageProtectionUntilUTC": "2000-01-01T00:00:00.0000000Z",
         },
-        "mlState": "failure-unknown"
+        "mlState": "failure-unknown",
     }
-    httpx_mock.add_response(url=URL, json=JSON) # type: ignore
-    async with httpx.AsyncClient() as client:
+    httpx_mock.add_response(url=URL, json=JSON)  # type: ignore
+    async with httpx.AsyncClient(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = AsyncAuth(client, "")
         api = AsyncApiClient(auth)
         resp = await api.get_state()
@@ -286,13 +286,15 @@ async def test_get_state_3(httpx_mock): # type: ignore
         assert resp.event.timestamp is None
         if resp.water_protection:
             assert not resp.water_protection.absence_mode_enabled
-            assert resp.water_protection.pause_leakage_protection_until_utc == datetime(2000, 1, 1, tzinfo=UTC)
+            assert resp.water_protection.pause_leakage_protection_until_utc == datetime(
+                2000, 1, 1, tzinfo=UTC
+            )
         assert resp.ml_state == "failure_unknown"
 
 
 @pytest.mark.asyncio
-async def test_get_device_info(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/device'
+async def test_get_device_info(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/device"
     JSON: dict[str, Any] = {
         "biocatSerial": "2025001395300149",
         "electronicsSerial": "2041730218",
@@ -310,10 +312,10 @@ async def test_get_device_info(httpx_mock): # type: ignore
         "currentHardwareVersion": "2",
         "latestFirmwareVersion": "V01.08.05",
         "systemMacAddress": "00:A2:FF:01:EE:DE",
-        "bleMacAddress": "CC:F9:57:8F:EE:C4"
+        "bleMacAddress": "CC:F9:57:8F:EE:C4",
     }
-    httpx_mock.add_response(url=URL, json=JSON) # type: ignore
-    async with httpx.AsyncClient() as client:
+    httpx_mock.add_response(url=URL, json=JSON)  # type: ignore
+    async with httpx.AsyncClient(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = AsyncAuth(client, "")
         api = AsyncApiClient(auth)
         resp = await api.get_device_info()

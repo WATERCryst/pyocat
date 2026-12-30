@@ -28,11 +28,23 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Check release tag against package version
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          python - <<'PY'
+          import os, tomllib
+          from pathlib import Path
+          version = tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"]
+          if os.environ["RELEASE_TAG"].removeprefix("v") != version:
+              raise SystemExit(f"Expected release tag v{version} or {version}")
+          PY
+
       - name: Install poetry
         uses: abatilo/actions-poetry@v4
 
       - name: Set-up a dependencies cache
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: ./.venv
           key: venv-${{ hashFiles('poetry.lock') }}
@@ -40,8 +52,15 @@ jobs:
       - name: Install dependencies
         run: poetry install
 
+      - name: Verify lock, lint and types
+        run: |
+          poetry check --lock
+          poetry run ruff check pyocat tests
+          poetry run ruff format --check pyocat tests
+          poetry run mypy pyocat
+
       - name: Run unit tests
-        run: poetry run pytest
+        run: poetry run pytest --cov=pyocat --cov-branch --cov-fail-under=95
 
       - name: Build release distribution
         run: poetry build

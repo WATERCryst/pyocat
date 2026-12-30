@@ -1,6 +1,8 @@
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field
+
+from ._types import NonNegative, Number
 
 
 class MeasurementResponse(BaseModel):
@@ -9,59 +11,52 @@ class MeasurementResponse(BaseModel):
 
     Attributes
     ----------
-    water_temp : int | None
+    water_temp : Number | None
         Water temperature in degree celsius [°C].
-    pressure : float | None
+    pressure : NonNegative | None
         Pressure in [bar].
-    flow_rate : float | None 
+    flow_rate : NonNegative | None
         Flow rate in liters per minute [L/min].
-    todays_consumption : float | None 
+    todays_consumption : NonNegative | None
         The total water consumption for the current day in liters [L].
-    total_consumption : float | None 
+    total_consumption : NonNegative | None
         The total water consumption in liters [L].
-    last_water_tap_volume : float | None
+    last_water_tap_volume : NonNegative | None
         Volume of the last water tapping in liters [L].
-    last_water_tap_duration : float | None
+    last_water_tap_duration : NonNegative | None
         Duration of the last water tapping in seconds [sec].
     """
 
     model_config = ConfigDict(
-        serialize_by_alias=True, 
-        validate_by_name=True, 
-        validate_by_alias=True
+        serialize_by_alias=True, validate_by_name=True, validate_by_alias=True
     )
 
-    water_temp: Annotated[
-        int | None, 
-        Field(alias='waterTemp')
-    ] = None
+    water_temp: Annotated[Number | None, Field(alias="waterTemp")] = None
 
-    pressure: Annotated[
-        float | None, 
-        Field(alias='pressure')
-    ] = None
+    pressure: Annotated[NonNegative | None, Field(alias="pressure")] = None
 
-    flow_rate: Annotated[
-        float | None, 
-        Field(alias='flowRate')
-    ] = None
+    flow_rate: Annotated[NonNegative | None, Field(alias="flowRate")] = None
 
     todays_consumption: Annotated[
-        float | None, 
-        Field(alias='todaysConsumption')
+        NonNegative | None, Field(alias="todaysConsumption")
     ] = None
 
     total_consumption: Annotated[
-        float | None, 
-        Field(alias='totalConsumption')
+        NonNegative | None, Field(alias="totalConsumption")
     ] = None
 
     last_water_tap_volume: Annotated[
-        float | None, 
-        Field(alias='lastWaterTapVolume')
+        NonNegative | None,
+        Field(
+            alias="lastWaterTapVolume",
+            validation_alias=AliasChoices("lastWaterTapVolume", "waterTapVolume"),
+        ),
     ] = None
 
     last_water_tap_duration: Annotated[
-        int | None, 
-        Field(alias='lastWaterTapDuration')
+        NonNegative | None,
+        Field(
+            alias="lastWaterTapDuration",
+            validation_alias=AliasChoices("lastWaterTapDuration", "waterTapDuration"),
+        ),
     ] = None

@@ -1,8 +1,8 @@
 name: Test Python Package
-
 on:
   push:
-    branches: [ "main" ]
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -10,28 +10,26 @@ permissions:
 jobs:
   test-build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v6
-
-      - name: Install Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
-
-      - name: Install poetry
-        uses: abatilo/actions-poetry@v4
-
-      - name: Set-up a dependencies cache
-        uses: actions/cache@v3
-        with:
-          path: ./.venv
-          key: venv-${{ hashFiles('poetry.lock') }}
-
-      - name: Install dependencies
-        run: poetry install
-
-      - name: Run unit tests
-        run: poetry run pytest
-
-      - name: Build release distribution
-        run: poetry build
+          python-version: ${{ matrix.python }}
+      - uses: abatilo/actions-poetry@v4
+      - run: poetry check --lock
+      - run: poetry install --no-interaction
+      - run: poetry run ruff check pyocat tests
+      - run: poetry run ruff format --check pyocat tests
+      - run: poetry run mypy pyocat
+      - run: poetry run pytest --cov=pyocat --cov-branch --cov-fail-under=95
+      - run: poetry build
+      - name: Check installed wheel outside repository
+        run: |
+          python -m venv "$RUNNER_TEMP/wheelcheck"
+          "$RUNNER_TEMP/wheelcheck/bin/python" -m pip install dist/*.whl
+          cd "$RUNNER_TEMP"
+          wheelcheck/bin/python -c 'from importlib.resources import files; from pyocat import ApiClient, AsyncApiClient; assert files("pyocat").joinpath("py.typed").is_file()'

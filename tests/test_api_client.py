@@ -1,67 +1,67 @@
+from datetime import UTC, datetime
 from typing import Any
 
-import httpx
+import httpx2 as httpx
 
-from datetime import datetime, UTC
-from pyocat import Auth, ApiClient
+from pyocat import ApiClient, Auth
 
 
-def test_acknowledge_event(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/ackevent'
-    httpx_mock.add_response(url=URL) # type: ignore
-    with httpx.Client() as client:
+def test_acknowledge_event(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/ackevent"
+    httpx_mock.add_response(url=URL)  # type: ignore
+    with httpx.Client(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = Auth(client, "")
         api = ApiClient(auth)
         api.acknowledge_event()
 
 
-def test_enable_absence(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/absence/enable'
-    httpx_mock.add_response(url=URL) # type: ignore
-    with httpx.Client() as client:
+def test_enable_absence(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/absence/enable"
+    httpx_mock.add_response(url=URL)  # type: ignore
+    with httpx.Client(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = Auth(client, "")
         api = ApiClient(auth)
         api.enable_absence()
 
 
-def test_disable_absence(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/absence/disable'
-    httpx_mock.add_response(url=URL) # type: ignore
-    with httpx.Client() as client:
+def test_disable_absence(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/absence/disable"
+    httpx_mock.add_response(url=URL)  # type: ignore
+    with httpx.Client(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = Auth(client, "")
         api = ApiClient(auth)
         api.disable_absence()
 
 
-def test_pause_leakage_protection(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/leakageprotection/pause?minutes=10'
-    httpx_mock.add_response(url=URL) # type: ignore
-    with httpx.Client() as client:
+def test_pause_leakage_protection(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/leakageprotection/pause?minutes=10"
+    httpx_mock.add_response(url=URL)  # type: ignore
+    with httpx.Client(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = Auth(client, "")
         api = ApiClient(auth)
         api.pause_leakage_protection(10)
 
 
-def test_unpause_leakage_protection(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/leakageprotection/unpause'
-    httpx_mock.add_response(url=URL) # type: ignore
-    with httpx.Client() as client:
+def test_unpause_leakage_protection(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/leakageprotection/unpause"
+    httpx_mock.add_response(url=URL)  # type: ignore
+    with httpx.Client(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = Auth(client, "")
         api = ApiClient(auth)
         api.unpause_leakage_protection()
 
 
-def test_start_self_test(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/selftest'
-    httpx_mock.add_response(url=URL) # type: ignore
-    with httpx.Client() as client:
+def test_start_self_test(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/selftest"
+    httpx_mock.add_response(url=URL)  # type: ignore
+    with httpx.Client(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = Auth(client, "")
         api = ApiClient(auth)
         api.start_self_test()
 
 
-def test_get_measurements(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/measurements/direct'
+def test_get_measurements(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/measurements/direct"
     JSON: dict[str, Any] = {
         "waterTemp": 24,
         "pressure": 3.88,
@@ -69,8 +69,8 @@ def test_get_measurements(httpx_mock): # type: ignore
         "lastWaterTapVolume": 15.3,
         "lastWaterTapDuration": 30,
     }
-    httpx_mock.add_response(url=URL, json=JSON) # type: ignore
-    with httpx.Client() as client:
+    httpx_mock.add_response(url=URL, json=JSON)  # type: ignore
+    with httpx.Client(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = Auth(client, "")
         api = ApiClient(auth)
         resp = api.get_measurements()
@@ -81,27 +81,27 @@ def test_get_measurements(httpx_mock): # type: ignore
         assert resp.last_water_tap_duration == 30
 
 
-def test_start_micro_leakage_measurement(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/mlmeasurement/start'
-    httpx_mock.add_response(url=URL) # type: ignore
-    with httpx.Client() as client:
+def test_start_micro_leakage_measurement(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/mlmeasurement/start"
+    httpx_mock.add_response(url=URL)  # type: ignore
+    with httpx.Client(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = Auth(client, "")
         api = ApiClient(auth)
         api.start_micro_leakage_measurement()
 
 
-def test_get_daily_statistics(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/statistics/daily/direct'
+def test_get_daily_statistics(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/statistics/daily/direct"
     JSON: dict[str, Any] = {
         "type": "statistics",
         "entries": [
-            { "consumption": 500.1, "date": "2026-01-01T00:00:00Z" },
-            { "consumption": 501.1, "date": "2026-01-02T00:00:00Z" },
-            { "consumption": 502.1, "date": "2026-01-03T00:00:00Z" },
+            {"consumption": 500.1, "date": "2026-01-01T00:00:00Z"},
+            {"consumption": 501.1, "date": "2026-01-02T00:00:00Z"},
+            {"consumption": 502.1, "date": "2026-01-03T00:00:00Z"},
         ],
     }
-    httpx_mock.add_response(url=URL, json=JSON) # type: ignore
-    with httpx.Client() as client:
+    httpx_mock.add_response(url=URL, json=JSON)  # type: ignore
+    with httpx.Client(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = Auth(client, "")
         api = ApiClient(auth)
         resp = api.get_daily_statistics()
@@ -114,65 +114,62 @@ def test_get_daily_statistics(httpx_mock): # type: ignore
         assert resp.entries[2].date == datetime(2026, 1, 3, tzinfo=UTC)
 
 
-def test_get_todays_consumption(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/statistics/cumulative/daily'
+def test_get_todays_consumption(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/statistics/cumulative/daily"
     JSON = 123.4
-    httpx_mock.add_response(url=URL, json=JSON) # type: ignore
-    with httpx.Client() as client:
+    httpx_mock.add_response(url=URL, json=JSON)  # type: ignore
+    with httpx.Client(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = Auth(client, "")
         api = ApiClient(auth)
         resp = api.get_todays_consumption()
         assert resp == 123.4
 
 
-def test_get_total_consumption(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/statistics/cumulative/total'
+def test_get_total_consumption(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/statistics/cumulative/total"
     JSON = 12345678.9
-    httpx_mock.add_response(url=URL, json=JSON) # type: ignore
-    with httpx.Client() as client:
+    httpx_mock.add_response(url=URL, json=JSON)  # type: ignore
+    with httpx.Client(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = Auth(client, "")
         api = ApiClient(auth)
         resp = api.get_total_consumption()
         assert resp == 12345678.9
 
 
-def test_open_water_supply(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/watersupply/open'
-    httpx_mock.add_response(url=URL) # type: ignore
-    with httpx.Client() as client:
+def test_open_water_supply(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/watersupply/open"
+    httpx_mock.add_response(url=URL)  # type: ignore
+    with httpx.Client(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = Auth(client, "")
         api = ApiClient(auth)
         api.open_water_supply()
 
 
-def test_close_water_supply(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/watersupply/close'
-    httpx_mock.add_response(url=URL) # type: ignore
-    with httpx.Client() as client:
+def test_close_water_supply(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/watersupply/close"
+    httpx_mock.add_response(url=URL)  # type: ignore
+    with httpx.Client(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = Auth(client, "")
         api = ApiClient(auth)
         api.close_water_supply()
 
 
-def test_get_state_1(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/state?locale=de&format=plain'
+def test_get_state_1(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/state?locale=de&format=plain"
     JSON: dict[str, Any] = {
         "online": True,
-        "mode": {
-            "id": "ER",
-            "name": "Error"
-        },
+        "mode": {"id": "ER", "name": "Error"},
         "event": {
             "type": "event",
             "eventId": 65,
             "category": "error",
             "title": "65 --  Mindestvolumenstrom unterschritten",
             "description": "Der Mindestvolumenstrom wurde nicht erreicht oder hat die vorgegebene Grenze unterschritten.",
-            "timestamp": "2026-05-12T14:54:00Z"
-        }
+            "timestamp": "2026-05-12T14:54:00Z",
+        },
     }
-    httpx_mock.add_response(url=URL, json=JSON) # type: ignore
-    with httpx.Client() as client:
+    httpx_mock.add_response(url=URL, json=JSON)  # type: ignore
+    with httpx.Client(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = Auth(client, "")
         api = ApiClient(auth)
         resp = api.get_state()
@@ -184,34 +181,34 @@ def test_get_state_1(httpx_mock): # type: ignore
         assert resp.event.event_id == 65
         assert resp.event.category == "error"
         assert resp.event.title == "65 --  Mindestvolumenstrom unterschritten"
-        assert resp.event.description == "Der Mindestvolumenstrom wurde nicht erreicht oder hat die vorgegebene Grenze unterschritten."
+        assert (
+            resp.event.description
+            == "Der Mindestvolumenstrom wurde nicht erreicht oder hat die vorgegebene Grenze unterschritten."
+        )
         assert resp.event.timestamp == datetime(2026, 5, 12, 14, 54, tzinfo=UTC)
 
 
-def test_get_state_2(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/state?locale=de&format=plain'
+def test_get_state_2(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/state?locale=de&format=plain"
     JSON: dict[str, Any] = {
         "online": True,
-        "mode": {
-            "id": "ER",
-            "name": "Error"
-        },
+        "mode": {"id": "ER", "name": "Error"},
         "event": {
             "type": "event",
             "eventId": 65,
             "category": "error",
             "title": "65 --  Mindestvolumenstrom unterschritten",
             "description": "Der Mindestvolumenstrom wurde nicht erreicht oder hat die vorgegebene Grenze unterschritten.",
-            "timestamp": "2026-05-12T14:54:00Z"
+            "timestamp": "2026-05-12T14:54:00Z",
         },
         "waterProtection": {
             "absenceModeEnabled": True,
-            "pauseLeakageProtectionUntilUTC": "2000-01-01T00:00:00Z"
+            "pauseLeakageProtectionUntilUTC": "2000-01-01T00:00:00Z",
         },
         "mlState": "running",
     }
-    httpx_mock.add_response(url=URL, json=JSON) # type: ignore
-    with httpx.Client() as client:
+    httpx_mock.add_response(url=URL, json=JSON)  # type: ignore
+    with httpx.Client(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = Auth(client, "")
         api = ApiClient(auth)
         resp = api.get_state()
@@ -223,38 +220,40 @@ def test_get_state_2(httpx_mock): # type: ignore
         assert resp.event.event_id == 65
         assert resp.event.category == "error"
         assert resp.event.title == "65 --  Mindestvolumenstrom unterschritten"
-        assert resp.event.description == "Der Mindestvolumenstrom wurde nicht erreicht oder hat die vorgegebene Grenze unterschritten."
+        assert (
+            resp.event.description
+            == "Der Mindestvolumenstrom wurde nicht erreicht oder hat die vorgegebene Grenze unterschritten."
+        )
         assert resp.event.timestamp == datetime(2026, 5, 12, 14, 54, tzinfo=UTC)
         if resp.water_protection:
             assert resp.water_protection.absence_mode_enabled
-            assert resp.water_protection.pause_leakage_protection_until_utc == datetime(2000, 1, 1, tzinfo=UTC)
+            assert resp.water_protection.pause_leakage_protection_until_utc == datetime(
+                2000, 1, 1, tzinfo=UTC
+            )
         assert resp.ml_state == "running"
 
 
-def test_get_state_3(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/state?locale=de&format=plain'
+def test_get_state_3(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/state?locale=de&format=plain"
     JSON: dict[str, Any] = {
         "online": True,
-        "mode": {
-            "id": "WT",
-            "name": "Water Treatment"
-        },
+        "mode": {"id": "WT", "name": "Water Treatment"},
         "event": {
             "type": "event",
             "eventId": 0,
             "category": None,
             "title": None,
             "description": None,
-            "timestamp": None
+            "timestamp": None,
         },
         "waterProtection": {
             "absenceModeEnabled": False,
-            "pauseLeakageProtectionUntilUTC": "2000-01-01T00:00:00.0000000Z"
+            "pauseLeakageProtectionUntilUTC": "2000-01-01T00:00:00.0000000Z",
         },
-        "mlState": "failure-unknown"
+        "mlState": "failure-unknown",
     }
-    httpx_mock.add_response(url=URL, json=JSON) # type: ignore
-    with httpx.Client() as client:
+    httpx_mock.add_response(url=URL, json=JSON)  # type: ignore
+    with httpx.Client(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = Auth(client, "")
         api = ApiClient(auth)
         resp = api.get_state()
@@ -270,12 +269,14 @@ def test_get_state_3(httpx_mock): # type: ignore
         assert resp.event.timestamp is None
         if resp.water_protection:
             assert not resp.water_protection.absence_mode_enabled
-            assert resp.water_protection.pause_leakage_protection_until_utc == datetime(2000, 1, 1, tzinfo=UTC)
+            assert resp.water_protection.pause_leakage_protection_until_utc == datetime(
+                2000, 1, 1, tzinfo=UTC
+            )
         assert resp.ml_state == "failure_unknown"
 
 
-def test_get_device_info(httpx_mock): # type: ignore
-    URL = 'https://appapi.watercryst.com/v1/device'
+def test_get_device_info(httpx_mock):  # type: ignore
+    URL = "https://appapi.watercryst.com/v1/device"
     JSON: dict[str, Any] = {
         "biocatSerial": "2025001395300149",
         "electronicsSerial": "2041730218",
@@ -293,10 +294,10 @@ def test_get_device_info(httpx_mock): # type: ignore
         "currentHardwareVersion": "2",
         "latestFirmwareVersion": "V01.08.05",
         "systemMacAddress": "00:A2:FF:01:EE:DE",
-        "bleMacAddress": "CC:F9:57:8F:EE:C4"
+        "bleMacAddress": "CC:F9:57:8F:EE:C4",
     }
-    httpx_mock.add_response(url=URL, json=JSON) # type: ignore
-    with httpx.Client() as client:
+    httpx_mock.add_response(url=URL, json=JSON)  # type: ignore
+    with httpx.Client(transport=httpx.MockTransport(httpx_mock)) as client:
         auth = Auth(client, "")
         api = ApiClient(auth)
         resp = api.get_device_info()

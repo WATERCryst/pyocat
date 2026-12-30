@@ -1,6 +1,8 @@
 from typing import Annotated
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field
+
+from ._types import NonNegative, UtcDateTime
 
 
 class StatisticsResponseEntry(BaseModel):
@@ -9,27 +11,19 @@ class StatisticsResponseEntry(BaseModel):
 
     Attributes
     ----------
-    consumption : float | None
+    consumption : NonNegative | None
         Water consumption for this day in liters [L].
-    date : AwareDatetime | None
-        UTC date of the measurement. 
+    date : UtcDateTime | None
+        UTC date of the measurement.
     """
 
     model_config = ConfigDict(
-        serialize_by_alias=True, 
-        validate_by_name=True, 
-        validate_by_alias=True
+        serialize_by_alias=True, validate_by_name=True, validate_by_alias=True
     )
 
-    consumption: Annotated[
-        float | None, 
-        Field(alias='consumption')
-    ] = None
+    consumption: Annotated[NonNegative | None, Field(alias="consumption")] = None
 
-    date: Annotated[
-        AwareDatetime | None, 
-        Field(alias='date')
-    ] = None
+    date: Annotated[UtcDateTime | None, Field(alias="date")] = None
 
 
 class StatisticsResponse(BaseModel):
@@ -38,17 +32,14 @@ class StatisticsResponse(BaseModel):
 
     Attributes
     ----------
-    entries : list[StatisticsResponseEntry] 
-        List of data points.    
+    entries : list[StatisticsResponseEntry]
+        List of data points.
     """
 
     model_config = ConfigDict(
-        serialize_by_alias=True, 
-        validate_by_name=True, 
-        validate_by_alias=True
+        serialize_by_alias=True, validate_by_name=True, validate_by_alias=True
     )
 
     entries: Annotated[
-        list[StatisticsResponseEntry], 
-        Field(alias='entries')
-    ] = []
+        list[StatisticsResponseEntry], Field(alias="entries", default_factory=list)
+    ]
